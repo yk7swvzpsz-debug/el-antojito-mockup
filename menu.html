@@ -302,32 +302,47 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 /* photo lightbox */
 .thumb-btn{display:block;padding:0;border:0;background:none;border-radius:14px;cursor:zoom-in;-webkit-tap-highlight-color:transparent;line-height:0}
 .thumb-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.lightbox{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(26,26,26,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .18s ease-in;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
+.lightbox{position:fixed;top:0;left:0;right:0;bottom:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px 0;background:rgba(26,26,26,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .18s ease-in;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
+.lightbox::after{content:"";position:absolute;left:0;right:0;top:100%;height:240px;background:rgba(26,26,26,.7);pointer-events:none}
 .lightbox[hidden]{display:none}
 .lightbox.is-open{opacity:1;transition:opacity .25s ease-out}
-.lightbox figure{margin:0;width:min(90vw,560px);transform:scale(.96);transition:transform .18s ease-in}
+@supports (height: 100lvh){ .lightbox{bottom:auto;height:100lvh;min-height:100vh} }
+/* while open, Safari's bars and any area outside the overlay take the dim color */
+html.lb-open,html.lb-open body{background-color:#5D5C5A}
+.lightbox figure{margin:0;width:100%;transform:scale(.96);transition:transform .18s ease-in}
 .lightbox.is-open figure{transform:none;transition:transform .25s ease-out}
-.lb-stage{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;border-radius:18px;cursor:pointer}
-.lb-track{display:flex;height:100%;width:100%;will-change:transform}
-.lb-track img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;pointer-events:none}
-.lb-track.is-swap img{animation:lbSwap .2s ease-out}
+.lb-stage{position:relative;width:100vw;margin-left:calc(50% - 50vw);height:calc(min(78vw,460px) + 66px);overflow:hidden;cursor:pointer;perspective:1400px}
+.lb-card{position:absolute;top:8px;left:50%;width:min(78vw,460px);margin-left:calc(min(78vw,460px) / -2);border-radius:26px;overflow:hidden;background:#FAF7F2;box-shadow:0 24px 60px rgba(0,0,0,.34),0 6px 18px rgba(0,0,0,.20);will-change:transform,opacity;transform-style:preserve-3d}
+.lb-card img{display:block;width:100%;height:min(78vw,460px);object-fit:cover;-webkit-user-drag:none;pointer-events:none;background:#EFE9E0}
+.lb-card .lb-card-info{display:flex;align-items:baseline;justify-content:center;gap:10px;height:66px;padding:0 18px;color:#1A1A1A;font-size:16px;font-weight:600;letter-spacing:-.005em;line-height:66px;white-space:nowrap;overflow:hidden}
+.lb-card .lb-card-price{color:#B5452B;font-variant-numeric:tabular-nums}
+.lb-card::after{content:"";position:absolute;inset:0;background:#1A1A1A;opacity:var(--dim,0);pointer-events:none}
+.lb-card.is-empty{visibility:hidden}
+.lb-stage.is-swap .lb-card{animation:lbSwap .2s ease-out}
 @keyframes lbSwap{from{opacity:.35}to{opacity:1}}
-.lightbox figcaption{display:flex;justify-content:center;align-items:baseline;gap:10px;margin-top:16px;color:#FAF7F2;font-size:15px;font-weight:600;letter-spacing:-.005em}
-.lightbox figcaption .lb-price{color:#E28A72;font-variant-numeric:tabular-nums}
-.lb-pos{margin:8px 0 0;text-align:center;font-size:12px;font-weight:500;letter-spacing:.14em;color:rgba(250,247,242,.62);font-variant-numeric:tabular-nums}
-.lightbox .lb-close{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:rgba(250,247,242,.12);color:#FAF7F2;cursor:pointer}
-.lightbox .lb-nav{position:absolute;top:50%;margin-top:-22px;width:44px;height:44px;display:none;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:rgba(250,247,242,.12);color:#FAF7F2;cursor:pointer;transition:opacity .15s,background .15s}
-.lightbox .lb-prev{left:max(16px,calc(50% - min(45vw,280px) - 68px))}
-.lightbox .lb-next{right:max(16px,calc(50% - min(45vw,280px) - 68px))}
-.lightbox .lb-nav[aria-disabled="true"]{opacity:.3;cursor:default}
-@media (hover:hover) and (pointer:fine){ .lightbox .lb-nav{display:flex} .lightbox .lb-nav:hover:not([aria-disabled="true"]){background:rgba(250,247,242,.22)} }
+.lb-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.lb-live{position:absolute}
+.lb-dots{position:relative;width:98px;height:12px;margin:18px auto 0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10%,#000 90%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 10%,#000 90%,transparent 100%)}
+.lb-dots-track{position:absolute;top:0;left:0;height:12px;transition:transform .35s cubic-bezier(.22,.61,.36,1)}
+.lb-dot{position:absolute;top:3px;width:6px;height:6px;border-radius:999px;background:rgba(250,247,242,.42);transform-origin:center;transition:transform .35s cubic-bezier(.22,.61,.36,1),width .35s cubic-bezier(.22,.61,.36,1),background-color .3s ease}
+.lb-dot.is-active{width:18px;background:#FAF7F2}
+.lightbox .lb-close{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:rgba(250,247,242,.12);color:#FAF7F2;cursor:pointer;z-index:3}
+.lightbox .lb-nav{position:absolute;top:calc(8px + min(78vw,460px) / 2);width:52px;height:52px;margin-top:-26px;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(22,22,24,.42);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);color:#fff;cursor:pointer;z-index:20;transition:opacity .2s ease,background-color .15s,transform .15s}
+.lightbox .lb-prev{left:10px}
+.lightbox .lb-next{right:10px}
+.lightbox .lb-nav[hidden]{display:none}
+.lightbox .lb-nav:active{transform:scale(.94)}
+@media (hover:hover) and (pointer:fine){ .lightbox .lb-nav:hover{background-color:rgba(22,22,24,.6)} }
 .lightbox .lb-close:focus-visible,.lightbox .lb-nav:focus-visible{outline:2px solid #FAF7F2;outline-offset:2px}
-.lightbox .lb-close svg,.lightbox .lb-nav svg{width:20px;height:20px}
+.lightbox .lb-close svg{width:20px;height:20px}
+.lightbox .lb-nav svg{width:22px;height:22px}
 body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+@media (min-width:760px){ .lightbox .lb-prev{left:max(24px,calc(50% - 230px - 170px))} .lightbox .lb-next{right:max(24px,calc(50% - 230px - 170px))} }
 @media (prefers-reduced-motion: reduce){
   .lightbox,.lightbox figure{transition:opacity .2s ease-out}
   .lightbox figure,.lightbox.is-open figure{transform:none}
   .lightbox{transition-duration:.15s}
+  .lb-dots-track,.lb-dot{transition:none}
 }
 </style>
 </head>
@@ -454,12 +469,13 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-roledescription="carousel" aria-labelledby="lb-name" hidden>
   <button type="button" class="lb-close" aria-label="Close photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <button type="button" class="lb-nav lb-prev" aria-label="Previous dish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
-  <button type="button" class="lb-nav lb-next" aria-label="Next dish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
   <figure>
-    <div class="lb-stage"><div class="lb-track" id="lb-track"></div></div>
-    <figcaption aria-live="polite" aria-atomic="true"><span id="lb-name" lang="es"></span><span class="lb-price" id="lb-price"></span></figcaption>
-    <p class="lb-pos" id="lb-pos" aria-hidden="true"></p>
+    <div class="lb-stage" id="lb-stage">
+      <button type="button" class="lb-nav lb-prev" aria-label="Previous dish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button type="button" class="lb-nav lb-next" aria-label="Next dish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
+    <p class="lb-live lb-sr" aria-live="polite" aria-atomic="true"><span id="lb-name" lang="es"></span> <span id="lb-price"></span> <span id="lb-pos"></span></p>
+    <div class="lb-dots" id="lb-dots" aria-hidden="true"><div class="lb-dots-track" id="lb-dots-track"></div></div>
   </figure>
 </div>
 
@@ -563,11 +579,11 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 (function(){
   var lb = document.getElementById("lightbox");
   if (!lb) return;
-  var track = document.getElementById("lb-track");
-  var stage = lb.querySelector(".lb-stage");
+  var stage = document.getElementById("lb-stage");
   var nameEl = document.getElementById("lb-name");
   var priceEl = document.getElementById("lb-price");
   var posEl = document.getElementById("lb-pos");
+  var dotsTrack = document.getElementById("lb-dots-track");
   var closeBtn = lb.querySelector(".lb-close");
   var prevBtn = lb.querySelector(".lb-prev");
   var nextBtn = lb.querySelector(".lb-next");
@@ -578,59 +594,172 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
     return { btn: b, li: li, src: im.getAttribute("src"), alt: im.getAttribute("alt") || "", name: n ? n.textContent : "", price: p ? p.textContent : "" };
   });
   var N = dishes.length;
-  var slides = [];
-  for (var s = 0; s < 3; s++) { var im = document.createElement("img"); im.width = 600; im.height = 600; im.alt = ""; im.draggable = false; track.appendChild(im); slides.push(im); }
   var opener = null, openIndex = 0, index = 0, scrollY = 0, closing = false, closeTimer = null;
   var preloaded = {};
 
+  // cards: slots -2..2 around the current dish
+  var cards = [];
+  for (var s = -2; s <= 2; s++) {
+    var c = document.createElement("div");
+    c.className = "lb-card";
+    c.setAttribute("aria-hidden", "true");
+    var im = document.createElement("img"); im.width = 600; im.height = 600; im.alt = ""; im.draggable = false;
+    var info = document.createElement("div"); info.className = "lb-card-info";
+    var nm = document.createElement("span"); nm.className = "lb-card-name"; nm.lang = "es";
+    var pr = document.createElement("span"); pr.className = "lb-card-price";
+    info.appendChild(nm); info.appendChild(pr);
+    c.appendChild(im); c.appendChild(info);
+    stage.appendChild(c);
+    cards.push({ el: c, img: im, name: nm, price: pr, slot: s, dish: -99 });
+  }
+
+  // dots
+  var dots = [];
+  for (var k = 0; k < N; k++) { var d = document.createElement("span"); d.className = "lb-dot"; dotsTrack.appendChild(d); dots.push(d); }
+  var CELL = 14, WIN = 5;
+
   function reduced(){ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
-  function width(){ return stage.clientWidth || 1; }
-  function setX(px, animate){
-    track.style.transition = animate && !reduced() ? "transform .3s cubic-bezier(.22,.61,.36,1)" : "none";
-    track.style.transform = "translate3d(" + px + "px,0,0)";
-  }
-  function fill(img, i){
-    if (i < 0 || i >= N) { img.removeAttribute("src"); img.alt = ""; return; }
-    if (img.getAttribute("src") !== dishes[i].src) img.setAttribute("src", dishes[i].src);
-    img.alt = dishes[i].alt;
-  }
+  function cardW(){ return cards[2].el.offsetWidth || 1; }
+  function gap(){ return Math.round(Math.max(12, Math.min(20, window.innerWidth * 0.04))); }
+  function step(){ return cardW() + gap(); }
+
   function preload(i){
     if (i < 0 || i >= N || preloaded[i]) return;
     preloaded[i] = true;
     var p = new Image(); p.src = dishes[i].src;
   }
-  function render(animateSwap){
-    fill(slides[0], index - 1); fill(slides[1], index); fill(slides[2], index + 1);
-    setX(-width(), false);
-    if (animateSwap && reduced()) { track.classList.remove("is-swap"); void track.offsetWidth; track.classList.add("is-swap"); }
-    var d = dishes[index];
-    nameEl.textContent = d.name;
-    priceEl.textContent = d.price;
-    posEl.textContent = (index + 1) + " / " + N;
-    prevBtn.setAttribute("aria-disabled", index === 0 ? "true" : "false");
-    nextBtn.setAttribute("aria-disabled", index === N - 1 ? "true" : "false");
+  function fillCard(c){
+    var i = index + c.slot;
+    if (c.dish === i) return;
+    c.dish = i;
+    if (i < 0 || i >= N) { c.el.classList.add("is-empty"); return; }
+    c.el.classList.remove("is-empty");
+    if (c.img.getAttribute("src") !== dishes[i].src) c.img.setAttribute("src", dishes[i].src);
+    c.name.textContent = dishes[i].name;
+    c.price.textContent = dishes[i].price;
+  }
+
+  // progress: 0 at rest, +1 when dragged/moved fully to the next dish, -1 to the previous
+  function layout(progress, animate){
+    var st = step(), red = reduced();
+    var tr = animate && !red ? "transform .3s cubic-bezier(.22,.61,.36,1),opacity .3s ease-out" : "none";
+    cards.forEach(function(c){
+      fillCard(c);
+      var pos = c.slot - progress;
+      var a = Math.min(Math.abs(pos), 1.5);
+      var x = pos * st;
+      var scale = 1 - 0.1 * Math.min(a, 1) - 0.06 * Math.max(0, a - 1);
+      var t = "translate3d(" + x.toFixed(2) + "px,0,0)";
+      if (!red) {
+        var ry = Math.max(-1, Math.min(1, pos)) * -10; // subtle tilt, neighbors turn toward the center
+        t += " rotateY(" + ry.toFixed(2) + "deg)";
+      }
+      t += " scale(" + scale.toFixed(4) + ")";
+      c.el.style.transition = tr;
+      c.el.style.transform = t;
+      c.el.style.opacity = (1 - 0.35 * Math.min(a, 1) - 0.65 * Math.max(0, a - 1)).toFixed(3);
+      c.el.style.setProperty("--dim", (0.22 * Math.min(a, 1)).toFixed(3));
+      c.el.style.zIndex = String(10 - Math.round(Math.abs(pos) * 2));
+    });
+  }
+
+  function updateDots(animate){
+    var start = Math.max(0, Math.min(Math.max(0, N - WIN), index - Math.floor(WIN / 2)));
+    var end = Math.min(N - 1, start + WIN - 1);
+    dotsTrack.style.transition = animate && !reduced() ? "" : "none";
+    dotsTrack.style.transform = "translate3d(" + (-start * CELL + (dotsTrack.parentNode.clientWidth - WIN * CELL) / 2 + (CELL - 6) / 2) + "px,0,0)";
+    dots.forEach(function(d, i){
+      var active = i === index;
+      d.classList.toggle("is-active", active);
+      var w = active ? 18 : 6;
+      // center each dot in its cell; the pill grows evenly
+      d.style.transition = animate && !reduced() ? "" : "none";
+      d.style.left = (i * CELL + (CELL - 6) / 2 - (w - 6) / 2) + "px";
+      var sc = 1;
+      if (i < start || i > end) sc = 0;
+      else if ((i === start && start > 0) || (i === end && end < N - 1)) sc = 0.5;
+      else if ((i === start + 1 && start > 0) || (i === end - 1 && end < N - 1)) sc = 0.8;
+      d.style.transform = "scale(" + sc + ")";
+    });
+  }
+
+  function renderLabels(){
+    var dsh = dishes[index];
+    nameEl.textContent = dsh.name + ",";
+    priceEl.textContent = dsh.price + ",";
+    posEl.textContent = (index + 1) + " of " + N;
+    prevBtn.hidden = index === 0;
+    nextBtn.hidden = index === N - 1;
     preload(index - 1); preload(index + 1); preload(index + 2); preload(index - 2);
   }
-  var snapTimer = null;
+  function render(animateSwap, animateDots){
+    cards.forEach(function(c){ c.dish = -99; });
+    layout(0, false);
+    if (animateSwap && reduced()) { stage.classList.remove("is-swap"); void stage.offsetWidth; stage.classList.add("is-swap"); }
+    renderLabels();
+    updateDots(animateDots !== false);
+  }
+
+  var snapTimer = null, animating = false;
   function go(to){
     to = Math.max(0, Math.min(N - 1, to));
     clearTimeout(snapTimer);
-    if (to === index || reduced()) { index = to; render(true); return; }
+    if (to === index || reduced() || Math.abs(to - index) > 1) {
+      var swap = to !== index;
+      index = to; animating = false; render(swap);
+      return;
+    }
     var dir = to > index ? 1 : -1;
-    setX(-width() - dir * width(), true);
-    snapTimer = setTimeout(function(){ index = to; render(false); }, 310);
+    animating = true;
+    layout(dir, true);
+    index = to;
+    renderLabels();
+    updateDots(true);
+    snapTimer = setTimeout(function(){
+      // rotate slots so the new current card is the center one, without visible jump
+      cards.forEach(function(c){ c.slot -= dir; if (c.slot < -2) c.slot += 5; if (c.slot > 2) c.slot -= 5; });
+      animating = false;
+      layout(0, false);
+    }, 310);
+  }
+  function settle(){
+    // finish a running snap immediately
+    if (animating) { clearTimeout(snapTimer); animating = false; }
+  }
+
+  // iOS Safari: tint the browser bars and page background to the dim color while open
+  var themeMeta = null, themeCreated = false, themePrev = null;
+  function dimChrome(on){
+    var root = document.documentElement;
+    if (on) {
+      themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (!themeMeta) { themeMeta = document.createElement("meta"); themeMeta.setAttribute("name", "theme-color"); document.head.appendChild(themeMeta); themeCreated = true; }
+      else { themeCreated = false; themePrev = themeMeta.getAttribute("content"); }
+      themeMeta.setAttribute("content", "#5D5C5A");
+      root.classList.add("lb-open");
+    } else {
+      root.classList.remove("lb-open");
+      if (themeMeta) {
+        if (themeCreated) themeMeta.parentNode.removeChild(themeMeta);
+        else if (themePrev !== null) themeMeta.setAttribute("content", themePrev);
+        else themeMeta.removeAttribute("content");
+      }
+      themeMeta = null;
+    }
   }
 
   function open(btn){
     if (!lb.hidden && !closing) return;
-    clearTimeout(closeTimer); clearTimeout(snapTimer); closing = false;
+    clearTimeout(closeTimer); clearTimeout(snapTimer); closing = false; animating = false;
     opener = btn;
     openIndex = index = Math.max(0, btns.indexOf(btn));
+    cards.forEach(function(c, i){ c.slot = i - 2; });
     scrollY = window.scrollY || window.pageYOffset;
     document.body.style.top = -scrollY + "px";
     document.body.classList.add("lb-locked");
+    dimChrome(true);
     lb.hidden = false;
-    render(false);
+    render(false, false);
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ lb.classList.add("is-open"); }); });
     closeBtn.focus({ preventScroll: true });
   }
@@ -642,7 +771,6 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
     rootEl.style.scrollBehavior = prevBehavior;
   }
   function showRow(li){
-    // reveal this row and everything above it so nothing is left hidden by the scroll-reveal
     var limit = li.getBoundingClientRect().bottom + window.scrollY;
     [].slice.call(document.querySelectorAll("[data-reveal]")).forEach(function(el){
       if (el.classList.contains("is-visible")) return;
@@ -657,6 +785,7 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
     lb.classList.remove("is-open");
     document.body.classList.remove("lb-locked");
     document.body.style.top = "";
+    dimChrome(false);
     if (changed && target) {
       var li = target.li;
       var header = document.querySelector(".top");
@@ -690,9 +819,12 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   lb.addEventListener("pointerdown", function(e){
     if (lb.hidden || closing || pid !== null) return;
     if (e.target.closest && e.target.closest(".lb-close,.lb-nav")) return;
+    settle();
+    layout(0, false);
     pid = e.pointerId; sx = lastX = e.clientX; sy = e.clientY; dx = 0; moved = false; horiz = false; vx = 0;
     downTarget = e.target; lastT = e.timeStamp;
     clearTimeout(snapTimer);
+    if (lb.setPointerCapture) { try { lb.setPointerCapture(pid); } catch (err) {} }
   });
   lb.addEventListener("pointermove", function(e){
     if (e.pointerId !== pid) return;
@@ -705,26 +837,25 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
     lastT = e.timeStamp; lastX = e.clientX;
     var d = dx;
     if ((index === 0 && d > 0) || (index === N - 1 && d < 0)) d = d * 0.3; // resist at the ends
-    if (!reduced()) setX(-width() + d, false);
+    if (!reduced()) layout(-d / step(), false);
   });
   function endPointer(e, cancelled){
     if (e.pointerId !== pid) return;
     pid = null;
     suppressClick = true;
     setTimeout(function(){ suppressClick = false; }, 400);
-    if (cancelled) { setX(-width(), true); return; }
+    if (cancelled) { layout(0, true); return; }
     if (!moved) {
-      // tap: close, unless it landed on a control (handled by click)
       if (!(downTarget && downTarget.closest && downTarget.closest(".lb-close,.lb-nav"))) close();
       return;
     }
-    if (!horiz) { setX(-width(), true); return; }
-    var w = width();
+    if (!horiz) { layout(0, true); return; }
+    var w = cardW();
     var to = index;
     if (dx < 0 && (dx < -w * 0.18 || vx < -0.4)) to = index + 1;
     else if (dx > 0 && (dx > w * 0.18 || vx > 0.4)) to = index - 1;
     to = Math.max(0, Math.min(N - 1, to));
-    if (to === index) { setX(-width(), true); return; }
+    if (to === index) { layout(0, true); return; }
     go(to);
   }
   lb.addEventListener("pointerup", function(e){ endPointer(e, false); });
@@ -735,26 +866,25 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
     var btn = e.target.closest && e.target.closest("[data-lightbox]");
     if (btn) { open(btn); return; }
     if (lb.hidden) return;
-    if (suppressClick && e.detail !== 0) return; // already handled on pointerup
-    if (e.target.closest(".lb-prev")) { go(index - 1); return; }
-    if (e.target.closest(".lb-next")) { go(index + 1); return; }
+    var nav = e.target.closest(".lb-prev,.lb-next");
+    if (suppressClick && e.detail !== 0 && !nav) return; // already handled on pointerup
+    if (nav) { if (suppressClick && e.detail !== 0) { /* arrow taps never start a drag; handle below */ } settle(); go(index + (nav.classList.contains("lb-next") ? 1 : -1)); return; }
     if (lb.contains(e.target)) close();
   });
   document.addEventListener("keydown", function(e){
     if (lb.hidden) return;
     if (e.key === "Escape") { e.preventDefault(); close(); }
-    else if (e.key === "ArrowRight") { e.preventDefault(); go(index + 1); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); go(index - 1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); settle(); go(index + 1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); settle(); go(index - 1); }
     else if (e.key === "Tab") {
-      var f = [closeBtn];
-      if (getComputedStyle(prevBtn).display !== "none") f.push(prevBtn, nextBtn);
+      var f = [closeBtn, prevBtn, nextBtn].filter(function(b){ return !b.hidden; });
       var i = f.indexOf(document.activeElement);
       i = e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i === f.length - 1 || i < 0 ? 0 : i + 1);
       e.preventDefault();
       f[i].focus({ preventScroll: true });
     }
   });
-  window.addEventListener("resize", function(){ if (!lb.hidden) setX(-width(), false); });
+  window.addEventListener("resize", function(){ if (!lb.hidden) { layout(0, false); updateDots(false); } });
 })();
 </script>
 </body>
