@@ -299,6 +299,26 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
   .items .thumb{width:120px;height:120px;border-radius:16px}
   .items .info h3{font-size:18px}
 }
+/* photo lightbox */
+.thumb-btn{display:block;padding:0;border:0;background:none;border-radius:14px;cursor:zoom-in;-webkit-tap-highlight-color:transparent;line-height:0}
+.thumb-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.lightbox{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(26,26,26,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .18s ease-in}
+.lightbox[hidden]{display:none}
+.lightbox.is-open{opacity:1;transition:opacity .25s ease-out}
+.lightbox figure{margin:0;width:min(90vw,560px);transform:scale(.96);transition:transform .18s ease-in}
+.lightbox.is-open figure{transform:none;transition:transform .25s ease-out}
+.lightbox img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:18px}
+.lightbox figcaption{display:flex;justify-content:center;align-items:baseline;gap:10px;margin-top:16px;color:#FAF7F2;font-size:15px;font-weight:600;letter-spacing:-.005em}
+.lightbox figcaption .lb-price{color:#E28A72;font-variant-numeric:tabular-nums}
+.lightbox .lb-close{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:rgba(250,247,242,.12);color:#FAF7F2;cursor:pointer}
+.lightbox .lb-close:focus-visible{outline:2px solid #FAF7F2;outline-offset:2px}
+.lightbox .lb-close svg{width:20px;height:20px}
+body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+@media (prefers-reduced-motion: reduce){
+  .lightbox,.lightbox figure{transition:opacity .2s ease-out}
+  .lightbox figure,.lightbox.is-open figure{transform:none}
+  .lightbox{transition-duration:.15s}
+}
 </style>
 </head>
 <body class="menu-page">
@@ -336,12 +356,12 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
     <p class="en" data-reveal>Breakfast</p>
     <ul class="items">
     <li data-reveal>
-      <img class="thumb" src="assets/menu/burrito-desayuno.jpg" width="600" height="600" decoding="async" alt="A breakfast burrito cut in half, showing eggs, potatoes and meat">
+      <button type="button" class="thumb-btn" data-lightbox aria-label="View larger photo of Burrito de Desayuno"><img class="thumb" src="assets/menu/burrito-desayuno.jpg" width="600" height="600" decoding="async" alt="A breakfast burrito cut in half, showing eggs, potatoes and meat"></button>
       <div class="info"><h3 lang="es">Burrito de Desayuno</h3><p>Scrambled eggs, potatoes, cheese and your choice of meat</p>
       <p class="price">$8.99</p></div>
     </li>
     <li data-reveal>
-      <img class="thumb" src="assets/menu/chilaquiles-verdes.jpg" width="600" height="600" loading="lazy" decoding="async" alt="Chilaquiles verdes topped with crema and crumbled cheese">
+      <button type="button" class="thumb-btn" data-lightbox aria-label="View larger photo of Chilaquiles Verdes"><img class="thumb" src="assets/menu/chilaquiles-verdes.jpg" width="600" height="600" loading="lazy" decoding="async" alt="Chilaquiles verdes topped with crema and crumbled cheese"></button>
       <div class="info"><h3 lang="es">Chilaquiles Verdes</h3><p>Crispy tortilla chips in salsa verde with crema, cotija and onion</p>
       <p class="price">$9.50</p></div>
     </li>
@@ -352,12 +372,12 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
     <h2 data-reveal lang="es">Tacos</h2>
     <ul class="items">
     <li data-reveal>
-      <img class="thumb" src="assets/menu/taco-asada.jpg" width="600" height="600" loading="lazy" decoding="async" alt="Two carne asada tacos with onion, cilantro and salsa">
+      <button type="button" class="thumb-btn" data-lightbox aria-label="View larger photo of Taco de Asada"><img class="thumb" src="assets/menu/taco-asada.jpg" width="600" height="600" loading="lazy" decoding="async" alt="Two carne asada tacos with onion, cilantro and salsa"></button>
       <div class="info"><h3 lang="es">Taco de Asada</h3><p>Grilled carne asada on corn tortillas with onion, cilantro and salsa</p>
       <p class="price">$3.50</p></div>
     </li>
     <li data-reveal>
-      <img class="thumb" src="assets/menu/taco-pastor.jpg" width="600" height="600" loading="lazy" decoding="async" alt="Two tacos al pastor with pineapple, onion and cilantro">
+      <button type="button" class="thumb-btn" data-lightbox aria-label="View larger photo of Taco al Pastor"><img class="thumb" src="assets/menu/taco-pastor.jpg" width="600" height="600" loading="lazy" decoding="async" alt="Two tacos al pastor with pineapple, onion and cilantro"></button>
       <div class="info"><h3 lang="es">Taco al Pastor</h3><p>Marinated pork with pineapple, onion and cilantro</p>
       <p class="price">$3.50</p></div>
     </li>
@@ -368,12 +388,12 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
     <h2 data-reveal lang="es">Burritos</h2>
     <ul class="items">
     <li data-reveal>
-      <img class="thumb" src="assets/menu/burrito-california.jpg" width="600" height="600" loading="lazy" decoding="async" alt="A California burrito cut in half, showing carne asada, fries and guacamole">
+      <button type="button" class="thumb-btn" data-lightbox aria-label="View larger photo of California"><img class="thumb" src="assets/menu/burrito-california.jpg" width="600" height="600" loading="lazy" decoding="async" alt="A California burrito cut in half, showing carne asada, fries and guacamole"></button>
       <div class="info"><h3 lang="es">California</h3><p>Carne asada, fries, cheese, sour cream and guacamole</p>
       <p class="price">$9.99</p></div>
     </li>
     <li data-reveal>
-      <img class="thumb" src="assets/menu/burrito-asada.jpg" width="600" height="600" loading="lazy" decoding="async" alt="A carne asada burrito cut in half">
+      <button type="button" class="thumb-btn" data-lightbox aria-label="View larger photo of Asada"><img class="thumb" src="assets/menu/burrito-asada.jpg" width="600" height="600" loading="lazy" decoding="async" alt="A carne asada burrito cut in half"></button>
       <div class="info"><h3 lang="es">Asada</h3><p>Carne asada with rice, beans, cheese and salsa</p>
       <p class="price">$9.50</p></div>
     </li>
@@ -385,12 +405,12 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
     <p class="en" data-reveal>Plates</p>
     <ul class="items">
     <li data-reveal>
-      <img class="thumb" src="assets/menu/carne-asada-plate.jpg" width="600" height="600" loading="lazy" decoding="async" alt="A carne asada plate with grilled steak, rice, beans and tortillas">
+      <button type="button" class="thumb-btn" data-lightbox aria-label="View larger photo of Carne Asada"><img class="thumb" src="assets/menu/carne-asada-plate.jpg" width="600" height="600" loading="lazy" decoding="async" alt="A carne asada plate with grilled steak, rice, beans and tortillas"></button>
       <div class="info"><h3 lang="es">Carne Asada</h3><p>Grilled steak with rice, beans, guacamole and warm tortillas</p>
       <p class="price">$12.99</p></div>
     </li>
     <li data-reveal>
-      <img class="thumb" src="assets/menu/chile-relleno.jpg" width="600" height="600" loading="lazy" decoding="async" alt="A chile relleno topped with red sauce, served with rice and beans">
+      <button type="button" class="thumb-btn" data-lightbox aria-label="View larger photo of Chile Relleno"><img class="thumb" src="assets/menu/chile-relleno.jpg" width="600" height="600" loading="lazy" decoding="async" alt="A chile relleno topped with red sauce, served with rice and beans"></button>
       <div class="info"><h3 lang="es">Chile Relleno</h3><p>Roasted poblano stuffed with cheese, served with rice and beans</p>
       <p class="price">$10.99</p></div>
     </li>
@@ -402,12 +422,12 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
     <p class="en" data-reveal>Drinks</p>
     <ul class="items">
     <li data-reveal>
-      <img class="thumb" src="assets/menu/horchata.jpg" width="600" height="600" loading="lazy" decoding="async" alt="A glass of cold horchata with ice">
+      <button type="button" class="thumb-btn" data-lightbox aria-label="View larger photo of Horchata"><img class="thumb" src="assets/menu/horchata.jpg" width="600" height="600" loading="lazy" decoding="async" alt="A glass of cold horchata with ice"></button>
       <div class="info"><h3 lang="es">Horchata</h3><p>Rice, cinnamon and milk, served cold</p>
       <p class="price">$3.50</p></div>
     </li>
     <li data-reveal>
-      <img class="thumb" src="assets/menu/jamaica.jpg" width="600" height="600" loading="lazy" decoding="async" alt="A glass of cold jamaica agua fresca with ice">
+      <button type="button" class="thumb-btn" data-lightbox aria-label="View larger photo of Jamaica"><img class="thumb" src="assets/menu/jamaica.jpg" width="600" height="600" loading="lazy" decoding="async" alt="A glass of cold jamaica agua fresca with ice"></button>
       <div class="info"><h3 lang="es">Jamaica</h3><p>Hibiscus agua fresca, served cold</p>
       <p class="price">$3.50</p></div>
     </li>
@@ -421,6 +441,14 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 <footer class="m-foot" data-reveal>
   <div class="mwrap"><a href="index.html">El Antojito Grill</a> · <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=El+Antojito+Grill+12730+S+Figueroa+St+Los+Angeles+CA" target="_blank" rel="noopener">12730 S Figueroa St, Los Angeles</a> · <a href="tel:+13237576148" style="white-space:nowrap">(323) 757-6148</a></div>
 </footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-name" hidden>
+  <button type="button" class="lb-close" aria-label="Close photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <figure>
+    <img id="lb-img" src="" alt="" width="600" height="600">
+    <figcaption><span id="lb-name" lang="es"></span><span class="lb-price" id="lb-price"></span></figcaption>
+  </figure>
+</div>
 
 <script>
 (function(){
@@ -501,6 +529,67 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
   window.addEventListener("load", revealHash);
   revealHash();
   if (mq && mq.addEventListener) mq.addEventListener("change", function(e){ if (e.matches) { root.classList.remove("js"); io.disconnect(); } });
+})();
+</script>
+<script>
+(function(){
+  var lb = document.getElementById("lightbox");
+  if (!lb) return;
+  var img = document.getElementById("lb-img");
+  var nameEl = document.getElementById("lb-name");
+  var priceEl = document.getElementById("lb-price");
+  var closeBtn = lb.querySelector(".lb-close");
+  var opener = null, scrollY = 0, closing = false, closeTimer = null;
+  function open(btn){
+    if (!lb.hidden && !closing) return;
+    clearTimeout(closeTimer); closing = false;
+    var thumb = btn.querySelector("img");
+    var li = btn.closest("li");
+    var name = li.querySelector("h3");
+    var price = li.querySelector(".price");
+    opener = btn;
+    img.src = thumb.getAttribute("src");
+    img.alt = thumb.getAttribute("alt") || "";
+    nameEl.textContent = name ? name.textContent : "";
+    priceEl.textContent = price ? price.textContent : "";
+    scrollY = window.scrollY || window.pageYOffset;
+    document.body.style.top = -scrollY + "px";
+    document.body.classList.add("lb-locked");
+    lb.hidden = false;
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ lb.classList.add("is-open"); }); });
+    closeBtn.focus({ preventScroll: true });
+  }
+  function finish(){
+    lb.hidden = true;
+    lb.classList.remove("is-open");
+    document.body.classList.remove("lb-locked");
+    document.body.style.top = "";
+    // jump straight back; the page normally scrolls smoothly
+    var rootEl = document.documentElement;
+    var prevBehavior = rootEl.style.scrollBehavior;
+    rootEl.style.scrollBehavior = "auto";
+    window.scrollTo(0, scrollY);
+    rootEl.style.scrollBehavior = prevBehavior;
+    closing = false;
+    if (opener) opener.focus({ preventScroll: true });
+  }
+  function close(){
+    if (lb.hidden || closing) return;
+    closing = true;
+    lb.classList.remove("is-open");
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    closeTimer = setTimeout(finish, reduce ? 160 : 190);
+  }
+  document.addEventListener("click", function(e){
+    var btn = e.target.closest && e.target.closest("[data-lightbox]");
+    if (btn) { open(btn); return; }
+    if (!lb.hidden && lb.contains(e.target)) close();
+  });
+  document.addEventListener("keydown", function(e){
+    if (lb.hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); close(); }
+    else if (e.key === "Tab") { e.preventDefault(); closeBtn.focus({ preventScroll: true }); }
+  });
 })();
 </script>
 </body>
