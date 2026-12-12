@@ -154,6 +154,28 @@ footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space
 /* address links */
 a.map-link{color:inherit;text-decoration:underline;text-decoration-color:#CFC7BB;text-decoration-thickness:1px;text-underline-offset:3px;transition:color .15s,text-decoration-color .15s}
 a.map-link:hover,a.map-link:focus-visible{color:var(--accent);text-decoration-color:var(--accent)}
+
+/* scroll reveal: hidden only when JS runs and motion is allowed */
+@media (prefers-reduced-motion: no-preference){
+  html.js .reveal{opacity:0;transform:translateY(20px);transition:opacity .7s cubic-bezier(.22,.61,.36,1),transform .7s cubic-bezier(.22,.61,.36,1);transition-delay:var(--reveal-delay,0ms)}
+  html.js .reveal.is-visible{opacity:1;transform:none}
+  html.js .reveal.reveal-instant{transition:none}
+}
+
+/* refinement pass: contrast, focus visibility, tap targets, press feedback */
+.mockup-note{color:var(--muted)}
+.sample-note{color:var(--muted)}
+.sample{color:var(--muted)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.btn:focus-visible{border-radius:999px}
+.brand{display:inline-flex;align-items:center;min-height:44px}
+.nav a{display:inline-flex;align-items:center;min-height:44px}
+.m-top .mid{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 6px}
+.m-top .right{min-width:44px;justify-content:flex-end;padding-left:10px}
+@media (min-width:760px){ .top .call-mini{min-height:44px} }
+@media (hover:hover){ .btn-ghost:active{border-color:var(--ink);background:rgba(26,26,26,.05)} }
+.btn:active{opacity:.85}
+.btn-primary:active{background:var(--accent-ink);opacity:1}
 </style>
 </head>
 <body>
@@ -201,48 +223,48 @@ a.map-link:hover,a.map-link:focus-visible{color:var(--accent);text-decoration-co
 
   <section id="menu">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head" data-reveal>
         <p class="eyebrow">Menu</p>
         <h2>What we serve</h2>
       </div>
       <ol class="home-cats" aria-label="Menu categories">
-        <li><a href="menu.html#desayuno"><span class="num">01</span><span><span class="name" lang="es">Desayuno</span><span class="en">Breakfast</span></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
-        <li><a href="menu.html#tacos"><span class="num">02</span><span><span class="name" lang="es">Tacos</span></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
-        <li><a href="menu.html#burritos"><span class="num">03</span><span><span class="name" lang="es">Burritos</span></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
-        <li><a href="menu.html#platillos"><span class="num">04</span><span><span class="name" lang="es">Platillos</span><span class="en">Plates</span></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
-        <li><a href="menu.html#bebidas"><span class="num">05</span><span><span class="name" lang="es">Bebidas</span><span class="en">Drinks</span></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+        <li data-reveal><a href="menu.html#desayuno"><span class="num">01</span><span><span class="name" lang="es">Desayuno</span><span class="en">Breakfast</span></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+        <li data-reveal><a href="menu.html#tacos"><span class="num">02</span><span><span class="name" lang="es">Tacos</span></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+        <li data-reveal><a href="menu.html#burritos"><span class="num">03</span><span><span class="name" lang="es">Burritos</span></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+        <li data-reveal><a href="menu.html#platillos"><span class="num">04</span><span><span class="name" lang="es">Platillos</span><span class="en">Plates</span></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+        <li data-reveal><a href="menu.html#bebidas"><span class="num">05</span><span><span class="name" lang="es">Bebidas</span><span class="en">Drinks</span></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
       </ol>
-      <div class="home-menu-actions">
+      <div class="home-menu-actions" data-reveal>
         <a class="btn btn-primary" href="menu.html">Menu</a>
       </div>
-      <p class="sample-note">Sample menu · Dishes and prices are placeholders until the restaurant confirms its menu.</p>
+      <p class="sample-note" data-reveal>Sample menu · Dishes and prices are placeholders until the restaurant confirms its menu.</p>
     </div>
   </section>
 
   <section id="photos">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head" data-reveal>
         <p class="eyebrow">Photos</p>
         <h2>From the counter</h2>
         <p class="lead">Sample photos for this mockup.</p>
       </div>
       <div class="gallery">
-        <figure><img src="assets/soup.jpg" width="864" height="1152" loading="lazy" alt="A bowl of red beef soup with lime wedges, chopped onion and cilantro on the side"><figcaption>Soup</figcaption></figure>
-        <figure><img src="assets/green-chile-plate.jpg" width="864" height="1152" loading="lazy" alt="A plate of meat in green chile sauce with Mexican rice and refried beans topped with crumbled cheese"><figcaption>Green chile plate</figcaption></figure>
-        <figure><img src="assets/frozen-drink.jpg" width="864" height="1152" loading="lazy" alt="A pink frozen strawberry drink in a clear cup with a chile-coated candy stick"><figcaption>Frozen drink</figcaption></figure>
-        <figure><img src="assets/counter.jpg" width="864" height="1152" loading="lazy" alt="The order counter with a glass display case and blank menu boards on the wall above"><figcaption>The counter</figcaption></figure>
+        <figure data-reveal><img src="assets/soup.jpg" width="864" height="1152" loading="lazy" alt="A bowl of red beef soup with lime wedges, chopped onion and cilantro on the side"><figcaption>Soup</figcaption></figure>
+        <figure data-reveal><img src="assets/green-chile-plate.jpg" width="864" height="1152" loading="lazy" alt="A plate of meat in green chile sauce with Mexican rice and refried beans topped with crumbled cheese"><figcaption>Green chile plate</figcaption></figure>
+        <figure data-reveal><img src="assets/frozen-drink.jpg" width="864" height="1152" loading="lazy" alt="A pink frozen strawberry drink in a clear cup with a chile-coated candy stick"><figcaption>Frozen drink</figcaption></figure>
+        <figure data-reveal><img src="assets/counter.jpg" width="864" height="1152" loading="lazy" alt="The order counter with a glass display case and blank menu boards on the wall above"><figcaption>The counter</figcaption></figure>
       </div>
     </div>
   </section>
 
   <section id="about">
     <div class="wrap about-grid">
-      <div>
+      <div data-reveal>
         <p class="eyebrow">About</p>
         <h2>Restaurant, juice bar, ice cream, carnicería and market</h2>
         <p class="lead" style="margin-top:18px">Listed as Mexican and Grocery. A customer describes it as “everything in one place”: restaurant, juice bar, ice cream shop, carnicería, and a small market.</p>
       </div>
-      <ul class="facts">
+      <ul class="facts" data-reveal>
         <li><span>Take-out</span>Yes</li>
         <li><span>Delivery</span>No</li>
         <li><span>Catering</span>Yes · call to ask</li>
@@ -256,23 +278,23 @@ a.map-link:hover,a.map-link:focus-visible{color:var(--accent);text-decoration-co
 
   <section id="reviews">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head" data-reveal>
         <p class="eyebrow">Reviews</p>
         <h2>What neighbors say</h2>
         <p class="rating-line">Yelp rating 3.5 stars, as shown on the current listing</p>
       </div>
       <div class="rev-grid">
-        <article class="rev">
+        <article class="rev" data-reveal>
           <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
           <blockquote>“The best mexican food that's in the neighborhood. Very inexpensive. The staff is very friendly and polite. It can get busy at times but that doesn't mean you'll be waiting alot. My favorite things to get here are the carne asada fries. They are fire!”</blockquote>
           <footer><b>Jose T.</b> · Dec 3, 2026</footer>
         </article>
-        <article class="rev">
+        <article class="rev" data-reveal>
           <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
           <blockquote>“This is my new favorite spot in the hood. They have everything in one place. Restaurant, juice bar, ice cream shop, carnicería, and a small market. The food is pretty good, I love their chilaquiles verde! … What made this my favorite spot it that they make their own ice cream!!!”</blockquote>
           <footer><b>Tania R.</b> · Nov 19, 2026</footer>
         </article>
-        <article class="rev">
+        <article class="rev" data-reveal>
           <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
           <blockquote>“I have found HEAVEN HERE ,FOLKS!”</blockquote>
           <footer><b>Russell P.</b> · Nov 16, 2026</footer>
@@ -283,12 +305,12 @@ a.map-link:hover,a.map-link:focus-visible{color:var(--accent);text-decoration-co
 
   <section id="visit">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head" data-reveal>
         <p class="eyebrow">Visit</p>
         <h2>Hours &amp; location</h2>
       </div>
       <div class="visit-grid">
-        <div class="panel">
+        <div class="panel" data-reveal>
           <h3>Hours</h3>
           <table class="hours">
             <tbody>
@@ -302,7 +324,7 @@ a.map-link:hover,a.map-link:focus-visible{color:var(--accent);text-decoration-co
             </tbody>
           </table>
         </div>
-        <div class="panel">
+        <div class="panel" data-reveal>
           <h3>Find us</h3>
           <address class="addr">
             El Antojito Grill<br>
@@ -321,7 +343,7 @@ a.map-link:hover,a.map-link:focus-visible{color:var(--accent);text-decoration-co
   </section>
 </main>
 
-<footer class="site">
+<footer class="site" data-reveal>
   <div class="wrap">
     <span>© El Antojito Grill · <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=El+Antojito+Grill+12730+S+Figueroa+St+Los+Angeles+CA" target="_blank" rel="noopener">12730 S Figueroa St, Los Angeles, CA 90061</a></span>
     <span class="mockup-note">Design mockup, not published</span>
@@ -346,6 +368,58 @@ a.map-link:hover,a.map-link:focus-visible{color:var(--accent);text-decoration-co
   function fmt(m){var hh=Math.floor(m/60), mm=m%60, ap=hh>=12?"pm":"am"; hh=hh%12||12; return hh+(mm?":"+String(mm).padStart(2,"0"):"")+" "+ap;}
   if (now.m >= h[0] && now.m < h[1]) { txt.textContent = "Open now · until " + fmt(h[1]); }
   else { el.classList.add("closed"); txt.textContent = now.m < h[0] ? "Closed · opens " + fmt(h[0]) : "Closed for today"; }
+})();
+</script>
+<script>
+(function(){
+  var root = document.documentElement;
+  if (!("IntersectionObserver" in window)) return;
+  var mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  if (mq && mq.matches) return;
+  var els = [].slice.call(document.querySelectorAll("[data-reveal]"));
+  if (!els.length) return;
+  // stagger siblings that share a parent
+  var groups = [];
+  els.forEach(function(el){
+    var g = null;
+    for (var i=0;i<groups.length;i++) if (groups[i].parent === el.parentNode) g = groups[i];
+    if (!g) { g = { parent: el.parentNode, items: [] }; groups.push(g); }
+    var idx = g.items.length;
+    g.items.push(el);
+    if (idx > 0) el.style.setProperty("--reveal-delay", Math.min(idx, 6) * 70 + "ms");
+  });
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); }
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+  var vh = window.innerHeight || root.clientHeight;
+  els.forEach(function(el){
+    var r = el.getBoundingClientRect();
+    el.classList.add("reveal");
+    if (r.top < vh && r.bottom > 0) { el.classList.add("reveal-instant", "is-visible"); }
+    else io.observe(el);
+  });
+  root.classList.add("js");
+  function revealHash(){
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var t = document.getElementById(id);
+    if (!t) return;
+    var limit = t.getBoundingClientRect().bottom + window.scrollY;
+    els.forEach(function(el){
+      if (el.classList.contains("is-visible")) return;
+      var top = el.getBoundingClientRect().top + window.scrollY;
+      if (t === el || t.contains(el) || top < limit) {
+        el.classList.add("reveal-instant", "is-visible");
+        io.unobserve(el);
+      }
+    });
+  }
+  window.addEventListener("hashchange", revealHash);
+  window.addEventListener("load", revealHash);
+  revealHash();
+  if (mq && mq.addEventListener) mq.addEventListener("change", function(e){ if (e.matches) { root.classList.remove("js"); io.disconnect(); } });
 })();
 </script>
 </body>
