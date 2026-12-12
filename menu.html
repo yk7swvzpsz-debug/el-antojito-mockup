@@ -302,17 +302,15 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 /* photo lightbox */
 .thumb-btn{display:block;padding:0;border:0;background:none;border-radius:14px;cursor:zoom-in;-webkit-tap-highlight-color:transparent;line-height:0}
 .thumb-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.lightbox{position:fixed;top:0;left:0;right:0;bottom:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px 0;background:#2B2A28;opacity:0;transition:opacity .18s ease-in;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
+.lightbox{position:fixed;top:0;left:0;right:0;bottom:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px 0;background:#2B2A28;opacity:0;transition:opacity .3s ease-out;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
 .lightbox::before,.lightbox::after{content:"";position:absolute;left:0;right:0;height:320px;background:#2B2A28;pointer-events:none}
 .lightbox::after{top:100%}
 .lightbox::before{bottom:100%}
 .lightbox[hidden]{display:none}
-.lightbox.is-open{opacity:1;transition:opacity .25s ease-out}
+.lightbox.is-open{opacity:1;transition:opacity .3s cubic-bezier(.22,.61,.36,1)}
 @supports (height: 100lvh){ .lightbox{bottom:auto;height:100lvh;min-height:100vh} }
-/* while open, Safari's bars and any area outside the overlay take the dim color */
-html.lb-open,html.lb-open body{background-color:#2B2A28}
-.lightbox figure{margin:0;width:100%;transform:scale(.96);transition:transform .18s ease-in}
-.lightbox.is-open figure{transform:none;transition:transform .25s ease-out}
+.lightbox figure{margin:0;width:100%;transform:scale(.96);transition:transform .3s ease-out}
+.lightbox.is-open figure{transform:none;transition:transform .3s cubic-bezier(.22,.61,.36,1)}
 .lb-stage{position:relative;width:100vw;margin-left:calc(50% - 50vw);height:calc(min(78vw,460px) + 66px);overflow:hidden;cursor:pointer;perspective:1400px}
 .lb-card{position:absolute;top:8px;left:50%;width:min(78vw,460px);margin-left:calc(min(78vw,460px) / -2);border-radius:26px;overflow:hidden;background:#FAF7F2;box-shadow:0 24px 60px rgba(0,0,0,.34),0 6px 18px rgba(0,0,0,.20);will-change:transform,opacity;transform-style:preserve-3d}
 .lb-card img{display:block;width:100%;height:min(78vw,460px);object-fit:cover;-webkit-user-drag:none;pointer-events:none;background:#EFE9E0}
@@ -348,7 +346,7 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 }
 /* soft landing highlight on the row the carousel closed on */
 .full-sec .items li{transition:background-color 1.2s ease-out}
-.full-sec .items li.row-land{background-color:rgba(181,69,43,.09);border-radius:14px;transition:background-color .18s ease-out}
+.full-sec .items li.row-land{background-color:rgba(181,69,43,.09);border-radius:14px;transition:background-color .3s ease-out}
 @media (prefers-reduced-motion: reduce){
   .full-sec .items li,.full-sec .items li.row-land{transition:none}
 }
@@ -735,27 +733,6 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
     if (animating) { clearTimeout(snapTimer); animating = false; }
   }
 
-  // iOS Safari: tint the browser bars and page background to the dim color while open
-  var themeMeta = null, themeCreated = false, themePrev = null;
-  function dimChrome(on){
-    var root = document.documentElement;
-    if (on) {
-      themeMeta = document.querySelector('meta[name="theme-color"]');
-      if (!themeMeta) { themeMeta = document.createElement("meta"); themeMeta.setAttribute("name", "theme-color"); document.head.appendChild(themeMeta); themeCreated = true; }
-      else { themeCreated = false; themePrev = themeMeta.getAttribute("content"); }
-      themeMeta.setAttribute("content", "#2B2A28");
-      root.classList.add("lb-open");
-    } else {
-      root.classList.remove("lb-open");
-      if (themeMeta) {
-        if (themeCreated) themeMeta.parentNode.removeChild(themeMeta);
-        else if (themePrev !== null) themeMeta.setAttribute("content", themePrev);
-        else themeMeta.removeAttribute("content");
-      }
-      themeMeta = null;
-    }
-  }
-
   function open(btn){
     if (!lb.hidden && !closing) return;
     clearTimeout(closeTimer); clearTimeout(snapTimer); closing = false; animating = false;
@@ -765,7 +742,6 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
     scrollY = window.scrollY || window.pageYOffset;
     document.body.style.top = -scrollY + "px";
     document.body.classList.add("lb-locked");
-    dimChrome(true);
     lb.hidden = false;
     render(false, false);
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ lb.classList.add("is-open"); }); });
@@ -843,7 +819,6 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
     lb.hidden = true;
     lb.classList.remove("is-open");
     unlockAt(landY);
-    dimChrome(false);
     if (changed && target) {
       var sec = target.li.closest(".full-sec");
       if (sec && window.menuTabsPin) window.menuTabsPin(sec.id);
@@ -861,7 +836,7 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
     // let the reposition settle behind the opaque overlay, then fade out
     requestAnimationFrame(function(){ requestAnimationFrame(function(){
       lb.classList.remove("is-open");
-      closeTimer = setTimeout(finish, reduced() ? 160 : 190);
+      closeTimer = setTimeout(finish, reduced() ? 220 : 340);
     }); });
   }
   // pointer: drag follows the finger; small movement = tap (close), larger = swipe
