@@ -45,8 +45,6 @@ h2{font-size:clamp(28px,4vw,40px)}
 .hero-grid{display:grid;gap:36px}
 .hero h1{font-size:clamp(44px,8vw,84px);letter-spacing:-.035em}
 .hero .sub{margin:18px 0 0;font-size:19px;color:var(--muted);max-width:34ch}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
-.chips li{font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:#4B4641;background:#fff}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .hero-meta{margin-top:26px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--muted)}
 .hero-meta a{text-decoration:none;border-bottom:1px solid #CFC7BB}
@@ -112,9 +110,6 @@ footer.site{border-top:1px solid var(--line);padding:36px 0 48px;font-size:14px;
 footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 .mockup-note{font-size:12px;color:#9A938B}
 
-/* sticky phone bar */
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(250,247,242,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
-body{padding-bottom:84px}
 
 @media (min-width:760px){
   .nav{display:flex}
@@ -126,8 +121,6 @@ body{padding-bottom:84px}
   .about-grid{grid-template-columns:1fr 1fr;gap:56px;align-items:start}
   .rev-grid{grid-template-columns:repeat(3,1fr)}
   .visit-grid{grid-template-columns:1fr 1fr}
-  .bar{display:none}
-  body{padding-bottom:0}
   section{padding:88px 0}
 }
 
@@ -135,11 +128,33 @@ body{padding-bottom:84px}
   .hero{padding:26px 0 36px}
   .hero-grid{gap:24px}
   .hero .sub{margin-top:12px}
-  .chips{margin-top:16px}
-  .cta{margin-top:20px;gap:8px}
+    .cta{margin-top:20px;gap:8px}
   .cta .btn{padding:0 18px}
   .hero-meta{margin-top:18px}
   .hero-photo img{max-width:100%;aspect-ratio:16/10;object-fit:cover;object-position:50% 45%}
+}
+
+/* home menu preview */
+.home-cats{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-width:680px}
+.home-cats li{border-bottom:1px solid var(--line)}
+.home-cats a{display:grid;grid-template-columns:40px 1fr 24px;align-items:center;gap:8px;padding:18px 4px;text-decoration:none;color:var(--ink);transition:color .15s}
+.home-cats .num{font-size:13px;font-weight:600;letter-spacing:.12em;color:var(--muted);align-self:start;padding-top:7px}
+.home-cats .name{display:block;font-size:clamp(28px,6vw,40px);font-weight:700;letter-spacing:-.035em;line-height:1;text-transform:uppercase}
+.home-cats .en{display:block;margin-top:6px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.home-cats .go{justify-self:end;width:22px;height:22px;color:#B8B0A5;transition:color .15s}
+.home-cats a:hover,.home-cats a:focus-visible,.home-cats a:active,.home-cats a:hover .num,.home-cats a:hover .en,.home-cats a:hover .go{color:var(--accent)}
+.home-menu-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.sample-note{margin:16px 0 0;font-size:12px;color:#9A938B}
+
+/* hero buttons: three equal buttons in one row on phones */
+@media (max-width:759px){
+  .hero .cta{flex-wrap:nowrap;gap:8px}
+  .hero .cta .btn{flex:1 1 0;min-width:0;min-height:46px;padding:0 8px;font-size:15px;gap:6px;white-space:nowrap}
+  .hero .cta .btn svg{width:16px;height:16px}
+}
+@media (max-width:359px){
+  .hero .cta{gap:6px}
+  .hero .cta .btn{padding:0 4px;font-size:14px}
 }
 </style>
 </head>
@@ -149,7 +164,7 @@ body{padding-bottom:84px}
   <div class="wrap">
     <a class="brand" href="#top">El Antojito Grill</a>
     <nav class="nav" aria-label="Main">
-      <a href="#menu">Menu</a>
+      <a href="menu.html">Menu</a>
       <a href="#photos">Photos</a>
       <a href="#about">About</a>
       <a href="#reviews">Reviews</a>
@@ -166,14 +181,8 @@ body{padding-bottom:84px}
         <p class="eyebrow">Mexican · Los Angeles</p>
         <h1>El Antojito Grill</h1>
         <p class="sub">Mexican food and a neighborhood market on South Figueroa.</p>
-        <ul class="chips" aria-label="At a glance">
-          <li>Take-out</li>
-          <li>Outdoor seating</li>
-          <li>Catering</li>
-          <li>Under $10</li>
-        </ul>
         <div class="cta">
-          <a class="btn btn-primary" href="#menu">View Menu</a>
+          <a class="btn btn-primary" href="menu.html">View Menu</a>
           <a class="btn btn-ghost" href="tel:+13237576148">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
             Call
@@ -200,11 +209,18 @@ body{padding-bottom:84px}
         <p class="eyebrow">Menu</p>
         <h2>What we serve</h2>
       </div>
-      <div class="placeholder">
-        <span class="tag">Placeholder</span>
-        <h3>Menu and prices to be added</h3>
-        <p>The current listing says “Our menu is under update,” so no menu items or prices are available yet. This section will hold the full menu as text on the page (no PDF), grouped by category.</p>
+      <ol class="home-cats" aria-label="Menu categories">
+        <li><a href="menu-desayuno.html"><span class="num">01</span><span><span class="name" lang="es">Desayuno</span><span class="en">Breakfast</span></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+        <li><a href="menu-tacos.html"><span class="num">02</span><span><span class="name" lang="es">Tacos</span></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+        <li><a href="menu-burritos.html"><span class="num">03</span><span><span class="name" lang="es">Burritos</span></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+        <li><a href="menu-platillos.html"><span class="num">04</span><span><span class="name" lang="es">Platillos</span><span class="en">Plates</span></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+        <li><a href="menu-bebidas.html"><span class="num">05</span><span><span class="name" lang="es">Bebidas</span><span class="en">Drinks</span></span><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+      </ol>
+      <div class="home-menu-actions">
+        <a class="btn btn-primary" href="menu.html">See the menu</a>
+        <a class="btn btn-ghost" href="menu-completo.html">Full menu</a>
       </div>
+      <p class="sample-note">Sample menu · Dishes and prices are placeholders until the restaurant confirms its menu.</p>
       <div class="favs">
         <h3>Mentioned by customers in reviews</h3>
         <ul class="fav-grid">
@@ -247,7 +263,6 @@ body{padding-bottom:84px}
         <li><span>Outdoor seating</span>Yes</li>
         <li><span>Parking</span>Street, private lot</li>
         <li><span>Good for</span>Kids, groups, lunch</li>
-        <li><span>Price range</span>Under $10</li>
       </ul>
     </div>
   </section>
@@ -327,10 +342,6 @@ body{padding-bottom:84px}
   </div>
 </footer>
 
-<nav class="bar" aria-label="Quick actions">
-  <a class="btn btn-primary" href="tel:+13237576148">Call</a>
-  <a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&amp;destination=12730+S+Figueroa+St%2C+Los+Angeles%2C+CA+90061" target="_blank" rel="noopener">Directions</a>
-</nav>
 
 <script>
 (function(){
