@@ -189,8 +189,7 @@ footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space
 .items li{text-align:center;padding:42px 8px;border-bottom:1px solid var(--line)}
 .items h2{font-size:15px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;line-height:1.4}
 .items p{margin:12px auto 0;max-width:40ch;font-size:16px;color:var(--muted);line-height:1.55}
-.items .price{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.items .price::before{content:"·";margin:0 8px;color:#B8B0A5;font-weight:400}
+.items p.price{margin:10px auto 0;font-size:15px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .prevnext{display:flex;justify-content:space-between;gap:16px;margin:36px 0 0}
 .prevnext a{display:inline-flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink)}
 .prevnext a.next{text-align:right;margin-left:auto}
@@ -202,7 +201,7 @@ footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space
 /* full menu */
 .full-sec{padding:52px 0 0;text-align:center;border-top:0}
 .full-sec + .full-sec{border-top:1px solid var(--line);margin-top:8px}
-.full-sec h2{font-size:clamp(32px,8vw,44px);font-weight:700;letter-spacing:-.035em;text-transform:uppercase}
+.full-sec > h2{font-size:clamp(32px,8vw,44px);font-weight:700;letter-spacing:-.035em;text-transform:uppercase}
 .full-sec .en{margin:10px 0 0;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--agave)}
 .full-sec .items li{padding:32px 8px}
 .full-sec .items li:last-child{border-bottom:0}
@@ -228,6 +227,10 @@ footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space
   .tabs{gap:0 8px}
   .tabs a{font-size:10px;letter-spacing:.06em}
 }
+
+/* address links */
+a.map-link{color:inherit;text-decoration:underline;text-decoration-color:#CFC7BB;text-decoration-thickness:1px;text-underline-offset:3px;transition:color .15s,text-decoration-color .15s}
+a.map-link:hover,a.map-link:focus-visible{color:var(--accent);text-decoration-color:var(--accent)}
 </style>
 </head>
 <body class="menu-page">
@@ -252,9 +255,12 @@ footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space
     <h2 lang="es">Desayuno</h2>
     <p class="en">Breakfast</p>
     <ul class="items">
-    <li><h2 lang="es">Burrito de Desayuno</h2><p>Scrambled eggs, potatoes, cheese and your choice of meat <span class="price">$8.99</span></p></li>
-    <li><h2 lang="es">Chilaquiles Verdes</h2><p>Crispy tortilla chips in salsa verde with crema, cotija and onion <span class="price">$9.50</span></p></li>
-    <li><h2 lang="es">Huevos Rancheros</h2><p>Two eggs on corn tortillas with ranchero sauce, beans and rice <span class="price">$9.25</span></p></li>
+    <li><h2 lang="es">Burrito de Desayuno</h2><p>Scrambled eggs, potatoes, cheese and your choice of meat</p>
+      <p class="price">$8.99</p></li>
+    <li><h2 lang="es">Chilaquiles Verdes</h2><p>Crispy tortilla chips in salsa verde with crema, cotija and onion</p>
+      <p class="price">$9.50</p></li>
+    <li><h2 lang="es">Huevos Rancheros</h2><p>Two eggs on corn tortillas with ranchero sauce, beans and rice</p>
+      <p class="price">$9.25</p></li>
     </ul>
   </section>
   <section class="full-sec" id="tacos">
@@ -262,9 +268,12 @@ footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space
     <h2 lang="es">Tacos</h2>
     
     <ul class="items">
-    <li><h2 lang="es">Tacos de Asada</h2><p>Grilled carne asada on corn tortillas with onion, cilantro and salsa <span class="price">$3.50</span></p></li>
-    <li><h2 lang="es">Tacos al Pastor</h2><p>Marinated pork with pineapple, onion and cilantro <span class="price">$3.50</span></p></li>
-    <li><h2 lang="es">Tacos de Carnitas</h2><p>Slow-cooked pork with onion, cilantro and salsa <span class="price">$3.25</span></p></li>
+    <li><h2 lang="es">Tacos de Asada</h2><p>Grilled carne asada on corn tortillas with onion, cilantro and salsa</p>
+      <p class="price">$3.50</p></li>
+    <li><h2 lang="es">Tacos al Pastor</h2><p>Marinated pork with pineapple, onion and cilantro</p>
+      <p class="price">$3.50</p></li>
+    <li><h2 lang="es">Tacos de Carnitas</h2><p>Slow-cooked pork with onion, cilantro and salsa</p>
+      <p class="price">$3.25</p></li>
     </ul>
   </section>
   <section class="full-sec" id="burritos">
@@ -272,9 +281,12 @@ footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space
     <h2 lang="es">Burritos</h2>
     
     <ul class="items">
-    <li><h2 lang="es">Burrito California</h2><p>Carne asada, fries, cheese, sour cream and guacamole <span class="price">$9.99</span></p></li>
-    <li><h2 lang="es">Burrito de Asada</h2><p>Carne asada with rice, beans, cheese and salsa <span class="price">$9.50</span></p></li>
-    <li><h2 lang="es">Burrito de Frijol con Queso</h2><p>Refried beans and melted cheese <span class="price">$6.99</span></p></li>
+    <li><h2 lang="es">Burrito California</h2><p>Carne asada, fries, cheese, sour cream and guacamole</p>
+      <p class="price">$9.99</p></li>
+    <li><h2 lang="es">Burrito de Asada</h2><p>Carne asada with rice, beans, cheese and salsa</p>
+      <p class="price">$9.50</p></li>
+    <li><h2 lang="es">Burrito de Frijol con Queso</h2><p>Refried beans and melted cheese</p>
+      <p class="price">$6.99</p></li>
     </ul>
   </section>
   <section class="full-sec" id="platillos">
@@ -282,9 +294,12 @@ footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space
     <h2 lang="es">Platillos</h2>
     <p class="en">Plates</p>
     <ul class="items">
-    <li><h2 lang="es">Plato de Carne Asada</h2><p>Grilled steak with rice, beans, guacamole and warm tortillas <span class="price">$12.99</span></p></li>
-    <li><h2 lang="es">Enchiladas Rojas</h2><p>Three corn tortillas rolled in red chile sauce with cheese and crema <span class="price">$9.99</span></p></li>
-    <li><h2 lang="es">Chile Relleno</h2><p>Roasted poblano stuffed with cheese, served with rice and beans <span class="price">$10.99</span></p></li>
+    <li><h2 lang="es">Plato de Carne Asada</h2><p>Grilled steak with rice, beans, guacamole and warm tortillas</p>
+      <p class="price">$12.99</p></li>
+    <li><h2 lang="es">Enchiladas Rojas</h2><p>Three corn tortillas rolled in red chile sauce with cheese and crema</p>
+      <p class="price">$9.99</p></li>
+    <li><h2 lang="es">Chile Relleno</h2><p>Roasted poblano stuffed with cheese, served with rice and beans</p>
+      <p class="price">$10.99</p></li>
     </ul>
   </section>
   <section class="full-sec" id="bebidas">
@@ -292,9 +307,12 @@ footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space
     <h2 lang="es">Bebidas</h2>
     <p class="en">Drinks</p>
     <ul class="items">
-    <li><h2 lang="es">Agua de Horchata</h2><p>Rice, cinnamon and milk, served cold <span class="price">$3.50</span></p></li>
-    <li><h2 lang="es">Agua de Jamaica</h2><p>Hibiscus agua fresca, served cold <span class="price">$3.50</span></p></li>
-    <li><h2 lang="es">Coca-Cola Mexicana</h2><p>Mexican Coke in a glass bottle, made with cane sugar <span class="price">$2.99</span></p></li>
+    <li><h2 lang="es">Agua de Horchata</h2><p>Rice, cinnamon and milk, served cold</p>
+      <p class="price">$3.50</p></li>
+    <li><h2 lang="es">Agua de Jamaica</h2><p>Hibiscus agua fresca, served cold</p>
+      <p class="price">$3.50</p></li>
+    <li><h2 lang="es">Coca-Cola Mexicana</h2><p>Mexican Coke in a glass bottle, made with cane sugar</p>
+      <p class="price">$2.99</p></li>
     </ul>
   </section>
   <div class="cat-cta"><a class="btn btn-primary" href="tel:+13237576148"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Call to order</a></div>
@@ -302,7 +320,7 @@ footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space
 </main>
 
 <footer class="m-foot">
-  <div class="mwrap"><a href="index.html">El Antojito Grill</a> · 12730 S Figueroa St, Los Angeles · <a href="tel:+13237576148" style="white-space:nowrap">(323) 757-6148</a></div>
+  <div class="mwrap"><a href="index.html">El Antojito Grill</a> · <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=El+Antojito+Grill+12730+S+Figueroa+St+Los+Angeles+CA" target="_blank" rel="noopener">12730 S Figueroa St, Los Angeles</a> · <a href="tel:+13237576148" style="white-space:nowrap">(323) 757-6148</a></div>
 </footer>
 
 </body>
