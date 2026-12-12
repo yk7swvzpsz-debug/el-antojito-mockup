@@ -302,13 +302,15 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 /* photo lightbox */
 .thumb-btn{display:block;padding:0;border:0;background:none;border-radius:14px;cursor:zoom-in;-webkit-tap-highlight-color:transparent;line-height:0}
 .thumb-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.lightbox{position:fixed;top:0;left:0;right:0;bottom:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px 0;background:rgba(26,26,26,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .18s ease-in;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
-.lightbox::after{content:"";position:absolute;left:0;right:0;top:100%;height:240px;background:rgba(26,26,26,.7);pointer-events:none}
+.lightbox{position:fixed;top:0;left:0;right:0;bottom:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px 0;background:#2B2A28;opacity:0;transition:opacity .18s ease-in;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
+.lightbox::before,.lightbox::after{content:"";position:absolute;left:0;right:0;height:320px;background:#2B2A28;pointer-events:none}
+.lightbox::after{top:100%}
+.lightbox::before{bottom:100%}
 .lightbox[hidden]{display:none}
 .lightbox.is-open{opacity:1;transition:opacity .25s ease-out}
 @supports (height: 100lvh){ .lightbox{bottom:auto;height:100lvh;min-height:100vh} }
 /* while open, Safari's bars and any area outside the overlay take the dim color */
-html.lb-open,html.lb-open body{background-color:#5D5C5A}
+html.lb-open,html.lb-open body{background-color:#2B2A28}
 .lightbox figure{margin:0;width:100%;transform:scale(.96);transition:transform .18s ease-in}
 .lightbox.is-open figure{transform:none;transition:transform .25s ease-out}
 .lb-stage{position:relative;width:100vw;margin-left:calc(50% - 50vw);height:calc(min(78vw,460px) + 66px);overflow:hidden;cursor:pointer;perspective:1400px}
@@ -343,6 +345,12 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
   .lightbox figure,.lightbox.is-open figure{transform:none}
   .lightbox{transition-duration:.15s}
   .lb-dots-track,.lb-dot{transition:none}
+}
+/* soft landing highlight on the row the carousel closed on */
+.full-sec .items li{transition:background-color 1.2s ease-out}
+.full-sec .items li.row-land{background-color:rgba(181,69,43,.09);border-radius:14px;transition:background-color .18s ease-out}
+@media (prefers-reduced-motion: reduce){
+  .full-sec .items li,.full-sec .items li.row-land{transition:none}
 }
 </style>
 </head>
@@ -735,7 +743,7 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
       themeMeta = document.querySelector('meta[name="theme-color"]');
       if (!themeMeta) { themeMeta = document.createElement("meta"); themeMeta.setAttribute("name", "theme-color"); document.head.appendChild(themeMeta); themeCreated = true; }
       else { themeCreated = false; themePrev = themeMeta.getAttribute("content"); }
-      themeMeta.setAttribute("content", "#5D5C5A");
+      themeMeta.setAttribute("content", "#2B2A28");
       root.classList.add("lb-open");
     } else {
       root.classList.remove("lb-open");
@@ -778,29 +786,68 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
       if (el === li || li.contains(el) || el.contains(li) || top < limit) el.classList.add("reveal-instant", "is-visible");
     });
   }
-  function finish(){
-    var changed = index !== openIndex;
-    var target = dishes[index];
-    lb.hidden = true;
-    lb.classList.remove("is-open");
+  function lockedOffset(){ return -(parseFloat(document.body.style.top) || 0); }
+  function unlockAt(y){
+    // release the lock and land on y within the same frame, with no smooth scrolling
+    var rootEl = document.documentElement;
+    var prevBehavior = rootEl.style.scrollBehavior;
+    rootEl.style.scrollBehavior = "auto";
     document.body.classList.remove("lb-locked");
     document.body.style.top = "";
+    window.scrollTo(0, y);
+    rootEl.style.scrollBehavior = prevBehavior;
+  }
+  function targetScroll(li){
+    var header = document.querySelector(".top");
+    var tabs = document.querySelector(".tabbar");
+    var topEdge = (header ? header.offsetHeight : 0) + (tabs ? tabs.offsetHeight : 0);
+    var r = li.getBoundingClientRect();
+    // while locked the body is shifted up by the locked offset
+    var docTop = r.top + (document.body.classList.contains("lb-locked") ? lockedOffset() : window.scrollY);
+    var y = docTop - topEdge - (window.innerHeight - topEdge - r.height) / 2;
+    // while locked the body is position:fixed, so measure the full page height from the body
+    var docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, document.body.offsetHeight);
+    var maxY = docH - window.innerHeight;
+    return Math.round(Math.max(0, Math.min(maxY, y)));
+  }
+  var landY = 0, landChanged = false, landTarget = null;
+  function prepareLanding(){
+    landChanged = index !== openIndex;
+    landTarget = dishes[index];
+    if (landChanged && landTarget) {
+      var li = landTarget.li;
+      landY = targetScroll(li);
+      // move the locked page behind the opaque overlay
+      document.body.style.top = -landY + "px";
+      showRow(li);
+      // switch the tab highlight now, while the overlay still hides the page
+      var sec0 = li.closest(".full-sec");
+      var tab = sec0 && document.querySelector('.tabbar a[href="#' + sec0.id + '"]');
+      if (tab) {
+        [].slice.call(document.querySelectorAll(".tabbar a")).forEach(function(a){ if (a === tab) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+      }
+    } else {
+      landY = scrollY;
+    }
+  }
+  function highlightRow(li){
+    li.classList.remove("row-land");
+    void li.offsetWidth;
+    li.classList.add("row-land");
+    clearTimeout(li._landTimer);
+    li._landTimer = setTimeout(function(){ li.classList.remove("row-land"); }, reduced() ? 1200 : 1500);
+  }
+  function finish(){
+    var changed = landChanged;
+    var target = landTarget;
+    lb.hidden = true;
+    lb.classList.remove("is-open");
+    unlockAt(landY);
     dimChrome(false);
     if (changed && target) {
-      var li = target.li;
-      var header = document.querySelector(".top");
-      var tabs = document.querySelector(".tabbar");
-      var topEdge = (header ? header.offsetHeight : 0) + (tabs ? tabs.offsetHeight : 0);
-      var r = li.getBoundingClientRect();
-      var docTop = r.top + window.scrollY;
-      var y = docTop - topEdge - (window.innerHeight - topEdge - r.height) / 2;
-      var maxY = document.documentElement.scrollHeight - window.innerHeight;
-      jumpTo(Math.max(0, Math.min(maxY, y)));
-      showRow(li);
-      var sec = li.closest(".full-sec");
+      var sec = target.li.closest(".full-sec");
       if (sec && window.menuTabsPin) window.menuTabsPin(sec.id);
-    } else {
-      jumpTo(scrollY);
+      highlightRow(target.li);
     }
     closing = false;
     var focusBtn = changed && target ? target.btn : opener;
@@ -810,10 +857,13 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
     if (lb.hidden || closing) return;
     closing = true;
     clearTimeout(snapTimer);
-    lb.classList.remove("is-open");
-    closeTimer = setTimeout(finish, reduced() ? 160 : 190);
+    prepareLanding();
+    // let the reposition settle behind the opaque overlay, then fade out
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      lb.classList.remove("is-open");
+      closeTimer = setTimeout(finish, reduced() ? 160 : 190);
+    }); });
   }
-
   // pointer: drag follows the finger; small movement = tap (close), larger = swipe
   var pid = null, sx = 0, sy = 0, dx = 0, moved = false, horiz = false, downTarget = null, lastT = 0, lastX = 0, vx = 0, suppressClick = false;
   lb.addEventListener("pointerdown", function(e){
