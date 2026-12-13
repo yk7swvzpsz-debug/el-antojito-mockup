@@ -746,6 +746,7 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 (function(){
   var items = [].slice.call(document.querySelectorAll(".acc-item"));
   var EASE_MS = 420;
+  var GAP = 10; // breathing gap between the sticky header and the drawer title
   function reduce(){ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
   // decode the drawer photos up front so nothing pops in or reflows while a drawer opens
   function warm(){
@@ -761,7 +762,77 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
     if (!open) panel.setAttribute("inert", "");
     item._accTimer = null;
   }
-  function setOpen(item, open, instant){
+
+  // ---- glide the opened drawer's title row to just under the sticky header ----
+  var glide = null;
+  // cubic-bezier(.32,.72,0,1)
+  function bez(a, b, t){ return 3 * a * (1 - t) * (1 - t) * t + 3 * b * (1 - t) * t * t + t * t * t; }
+  function ease(x){
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    var lo = 0, hi = 1, t = x;
+    for (var i = 0; i < 24; i++) {
+      var cx = bez(0.32, 0, t);
+      if (Math.abs(cx - x) < 0.0005) break;
+      if (cx < x) lo = t; else hi = t;
+      t = (lo + hi) / 2;
+    }
+    return bez(0.72, 1, t);
+  }
+  function jumpTo(y){
+    var root = document.documentElement, prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo(0, y);
+    root.style.scrollBehavior = prev;
+  }
+  function cancelGlide(){
+    if (!glide) return;
+    cancelAnimationFrame(glide.raf);
+    glide = null;
+  }
+  function panelFinalHeight(it){
+    return it.classList.contains("is-open") ? it.querySelector(".acc-inner").offsetHeight : 0;
+  }
+  function glideToTitle(item, instant){
+    cancelGlide();
+    var header = document.querySelector(".top");
+    var headH = header ? header.getBoundingClientRect().height : 0;
+    var title = item.querySelector(".acc-h") || item;
+    var y0 = window.scrollY || window.pageYOffset;
+    // layout as it will be once every drawer finishes opening/closing
+    var shift = 0, grow = 0;
+    items.forEach(function(it){
+      var panel = it.querySelector(".acc-panel");
+      var d = panelFinalHeight(it) - panel.getBoundingClientRect().height;
+      grow += d;
+      if (it !== item && (it.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING)) shift += d;
+    });
+    var titleDoc = title.getBoundingClientRect().top + y0 + shift;
+    var docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) + grow;
+    var maxY = Math.max(0, docH - window.innerHeight);
+    var target = Math.round(Math.max(0, Math.min(maxY, titleDoc - headH - GAP)));
+    if (instant || reduce()) { jumpTo(target); return; }
+    if (Math.abs(target - y0) < 1) return;
+    var g = { from: y0, to: target, start: null, raf: 0 };
+    glide = g;
+    function step(now){
+      if (glide !== g) return;
+      if (g.start === null) g.start = now;
+      var p = Math.min(1, (now - g.start) / EASE_MS);
+      jumpTo(g.from + (g.to - g.from) * ease(p));
+      if (p < 1) g.raf = requestAnimationFrame(step); else glide = null;
+    }
+    g.raf = requestAnimationFrame(step);
+  }
+  ["touchstart", "wheel", "pointerdown", "keydown"].forEach(function(type){
+    window.addEventListener(type, function(e){
+      // a tap on a drawer header starts its own glide on click; don't cancel that one here
+      if (type === "pointerdown" && e.target.closest && e.target.closest(".acc-btn")) return;
+      cancelGlide();
+    }, { passive: true });
+  });
+
+  function setOpen(item, open, instant, noGlide){
     var btn = item.querySelector(".acc-btn"), panel = item.querySelector(".acc-panel");
     clearTimeout(item._accTimer);
     var from = panel.getBoundingClientRect().height; // current height, even mid-animation
@@ -773,18 +844,21 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
       settle(item, open);
       void panel.offsetHeight;
       panel.style.transition = "";
-      return;
+    } else {
+      var to = open ? item.querySelector(".acc-inner").offsetHeight : 0; // measured once
+      panel.style.transition = "none";
+      panel.style.height = from + "px";
+      void panel.offsetHeight;
+      panel.style.transition = "";
+      panel.style.height = to + "px";
+      item._accTimer = setTimeout(function(){ settle(item, item.classList.contains("is-open")); }, EASE_MS + 40);
     }
-    var to = open ? item.querySelector(".acc-inner").offsetHeight : 0; // measured once
-    panel.style.transition = "none";
-    panel.style.height = from + "px";
-    void panel.offsetHeight;
-    panel.style.transition = "";
-    panel.style.height = to + "px";
-    item._accTimer = setTimeout(function(){ settle(item, item.classList.contains("is-open")); }, EASE_MS + 40);
+    if (open && !noGlide) glideToTitle(item, instant);
+    else if (!open) cancelGlide();
   }
   // if the layout width changes while a drawer is open, keep it sized to its content
   window.addEventListener("resize", function(){
+    cancelGlide();
     items.forEach(function(item){
       if (item.classList.contains("is-open") && !item._accTimer) item.querySelector(".acc-panel").style.height = "auto";
     });
@@ -794,7 +868,8 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
       setOpen(item, !item.classList.contains("is-open"));
     });
   });
-  window.menuAccOpen = function(item, instant){ if (item && !item.classList.contains("is-open")) setOpen(item, true, instant); };
+  // pop-up landing reopens a drawer instantly; it positions the page on the row itself, so no title glide
+  window.menuAccOpen = function(item, instant){ if (item && !item.classList.contains("is-open")) setOpen(item, true, instant, true); };
 })();
 </script>
 <script>
