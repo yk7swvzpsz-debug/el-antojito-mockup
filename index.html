@@ -429,20 +429,23 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .acc-label{display:block;margin-top:6px;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--agave)}
 .acc-meta{display:flex;align-items:center;gap:10px;flex:none;color:var(--muted)}
 .acc-count{font-size:13px;font-weight:500;letter-spacing:.04em;font-variant-numeric:tabular-nums}
-.acc-chev{width:22px;height:22px;transition:transform .4s cubic-bezier(.22,.61,.36,1),color .3s ease}
+.acc-chev{width:22px;height:22px;transition:transform .42s cubic-bezier(.32,.72,0,1),color .3s ease}
 .acc-btn:hover .acc-name{color:var(--accent)}
 .acc-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
 .acc-item.is-open .acc-chev{transform:rotate(180deg);color:var(--accent)}
 .acc-item.is-open .acc-name{color:var(--accent)}
-.acc-panel{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .4s cubic-bezier(.22,.61,.36,1),visibility 0s linear .4s}
-.acc-item.is-open .acc-panel{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .4s cubic-bezier(.22,.61,.36,1),visibility 0s}
-.acc-inner{min-height:0;overflow:hidden}
+/* drawer: JS animates height in px (measured once per toggle), then releases to auto */
+.acc-panel{height:0;overflow:hidden;visibility:hidden;overflow-anchor:none;transition:height .42s cubic-bezier(.32,.72,0,1),visibility 0s linear .42s}
+.acc-item.is-open .acc-panel{visibility:visible;transition:height .42s cubic-bezier(.32,.72,0,1),visibility 0s}
+.acc-inner{overflow:hidden;overflow-anchor:none}
+.acc-body{opacity:0;transform:translateY(-8px);transition:opacity .2s ease-in,transform .26s ease-in}
+.acc-item.is-open .acc-body{opacity:1;transform:none;transition:opacity .34s ease-out .06s,transform .42s cubic-bezier(.32,.72,0,1)}
 .full-sec.acc-body{padding:0;margin:0;border:0;text-align:left;scroll-margin-top:0}
 .acc-body .items{margin:0 0 14px;max-width:none}
 .acc-body .items li:first-child{border-top:1px solid var(--line)}
 .acc-body .items li:last-child{border-bottom:0}
 @media (min-width:760px){.acc-body .items{margin:0 0 16px;max-width:none}}
-@media (prefers-reduced-motion: reduce){.acc-panel,.acc-item.is-open .acc-panel,.acc-chev,.acc-name{transition:none}}
+@media (prefers-reduced-motion: reduce){.acc-panel,.acc-item.is-open .acc-panel,.acc-chev,.acc-name,.acc-body,.acc-item.is-open .acc-body{transition:none}.acc-body{transform:none}}
 </style>
 </head>
 <body>
@@ -638,11 +641,10 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
             <a href="tel:+13237576148">(323) 757-6148</a>
           </address>
           <div class="visit-actions">
-            <a class="btn btn-primary" href="https://www.google.com/maps/dir/?api=1&amp;destination=12730+S+Figueroa+St%2C+Los+Angeles%2C+CA+90061" target="_blank" rel="noopener">Get Directions</a>
-            <a class="btn btn-ghost" href="tel:+13237576148">Call</a>
+            <a class="btn btn-primary" href="tel:+13237576148">Call</a>
+            <a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&amp;destination=12730+S+Figueroa+St%2C+Los+Angeles%2C+CA+90061" target="_blank" rel="noopener">Directions</a>
           </div>
-          <p class="note">Catering: yes, per the listing. Call to ask about catering. <span class="mockup-note">[Placeholder: catering details]</span></p>
-          <p class="note mockup-note">[Placeholder: online ordering link, only if they use DoorDash, Uber Eats or Toast. The listing says Delivery: No.]</p>
+          <p class="note">Catering available. Call to ask.</p>
         </div>
       </div>
     </div>
@@ -743,14 +745,50 @@ body.lb-locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 <script>
 (function(){
   var items = [].slice.call(document.querySelectorAll(".acc-item"));
+  var EASE_MS = 420;
+  function reduce(){ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  // decode the drawer photos up front so nothing pops in or reflows while a drawer opens
+  function warm(){
+    [].slice.call(document.querySelectorAll(".acc-item img")).forEach(function(img){
+      if (img.decode) { try { img.decode().catch(function(){}); } catch (e) {} }
+    });
+  }
+  if (document.readyState === "complete") warm(); else window.addEventListener("load", warm);
+  function settle(item, open){
+    var panel = item.querySelector(".acc-panel");
+    panel.style.transition = "";
+    panel.style.height = open ? "auto" : "0px";
+    if (!open) panel.setAttribute("inert", "");
+    item._accTimer = null;
+  }
   function setOpen(item, open, instant){
     var btn = item.querySelector(".acc-btn"), panel = item.querySelector(".acc-panel");
-    if (instant) panel.style.transition = "none";
+    clearTimeout(item._accTimer);
+    var from = panel.getBoundingClientRect().height; // current height, even mid-animation
     item.classList.toggle("is-open", open);
     btn.setAttribute("aria-expanded", open ? "true" : "false");
-    if (open) panel.removeAttribute("inert"); else panel.setAttribute("inert", "");
-    if (instant) { void panel.offsetHeight; panel.style.transition = ""; }
+    if (open) panel.removeAttribute("inert");
+    if (instant || reduce()) {
+      panel.style.transition = "none";
+      settle(item, open);
+      void panel.offsetHeight;
+      panel.style.transition = "";
+      return;
+    }
+    var to = open ? item.querySelector(".acc-inner").offsetHeight : 0; // measured once
+    panel.style.transition = "none";
+    panel.style.height = from + "px";
+    void panel.offsetHeight;
+    panel.style.transition = "";
+    panel.style.height = to + "px";
+    item._accTimer = setTimeout(function(){ settle(item, item.classList.contains("is-open")); }, EASE_MS + 40);
   }
+  // if the layout width changes while a drawer is open, keep it sized to its content
+  window.addEventListener("resize", function(){
+    items.forEach(function(item){
+      if (item.classList.contains("is-open") && !item._accTimer) item.querySelector(".acc-panel").style.height = "auto";
+    });
+  });
   items.forEach(function(item){
     item.querySelector(".acc-btn").addEventListener("click", function(){
       setOpen(item, !item.classList.contains("is-open"));
